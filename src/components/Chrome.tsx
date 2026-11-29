@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVELS, type Level } from '../generation/types';
 import { THEMES, applyTheme } from '../theme/themes';
+import { MATH_FONTS, applyMathFont } from '../theme/mathfonts';
+import { renderMath } from '../latex/render';
 import type { Settings, CaretStyle } from '../stats/settings';
-import { ChartIcon, ExpandIcon, SlidersIcon, ThemeIcon } from './icons';
+import { ChartIcon, ExpandIcon, FontIcon, SlidersIcon, ThemeIcon } from './icons';
 
 export function Logo() {
   return (
@@ -91,24 +93,42 @@ function usePopover() {
   return { open, setOpen, ref };
 }
 
-export function ThemeMenu({ theme, onChange, onClose }: { theme: string; onChange: (t: string) => void; onClose: () => void }) {
+interface PickerItem {
+  id: string;
+  name: string;
+}
+
+interface PickerProps {
+  label: string;
+  icon: React.ReactNode;
+  items: readonly PickerItem[];
+  value: string;
+  /** Apply an item temporarily (hover/arrow preview) or permanently. */
+  apply: (id: string) => void;
+  renderSample: (item: PickerItem) => React.ReactNode;
+  onChange: (id: string) => void;
+  onClose: () => void;
+}
+
+/** A compact listbox that previews each option live while you browse. */
+function PickerMenu({ label, icon, items, value, apply, renderSample, onChange, onClose }: PickerProps) {
   const { open, setOpen, ref } = usePopover();
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
+  const current = items.find((t) => t.id === value) ?? items[0];
 
   useEffect(() => {
     if (open) {
-      const i = Math.max(0, THEMES.findIndex((t) => t.id === theme));
-      setActive(i);
+      setActive(Math.max(0, items.findIndex((t) => t.id === value)));
       requestAnimationFrame(() => listRef.current?.focus());
     } else {
-      applyTheme(theme);
+      apply(value);
     }
-  }, [open, theme]);
+  }, [open, value, items, apply]);
 
   const close = (restoreFocus = true) => {
     setOpen(false);
-    applyTheme(theme);
+    apply(value);
     if (restoreFocus) onClose();
   };
   const choose = (id: string) => {
@@ -119,12 +139,12 @@ export function ThemeMenu({ theme, onChange, onClose }: { theme: string; onChang
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const n = (active + (e.key === 'ArrowDown' ? 1 : -1) + THEMES.length) % THEMES.length;
+      const n = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
       setActive(n);
-      applyTheme(THEMES[n].id);
+      apply(items[n].id);
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      choose(THEMES[active].id);
+      choose(items[active].id);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -136,46 +156,79 @@ export function ThemeMenu({ theme, onChange, onClose }: { theme: string; onChang
 
   return (
     <div className="popover-wrap" ref={ref}>
-      <button className="footer-button" onClick={() => (open ? close() : setOpen(true))} aria-haspopup="listbox" aria-expanded={open} title="theme">
-        <ThemeIcon />
-        <span>{theme}</span>
+      <button className="footer-button" onClick={() => (open ? close() : setOpen(true))} aria-haspopup="listbox" aria-expanded={open} title={label}>
+        {icon}
+        <span>{current.name}</span>
       </button>
       {open && (
         <ul
           ref={listRef}
-          className="popover theme-list"
+          className="popover picker-list"
           role="listbox"
           tabIndex={-1}
-          aria-label="Theme"
-          aria-activedescendant={`theme-${THEMES[active].id}`}
+          aria-label={label}
+          aria-activedescendant={`${label}-${items[active].id}`}
           onKeyDown={onKey}
-          onMouseLeave={() => applyTheme(theme)}
+          onMouseLeave={() => apply(value)}
         >
-          {THEMES.map((t, i) => (
+          {items.map((t, i) => (
             <li
               key={t.id}
-              id={`theme-${t.id}`}
+              id={`${label}-${t.id}`}
               role="option"
-              aria-selected={t.id === theme}
-              className={`${i === active ? 'focus' : ''} ${t.id === theme ? 'current' : ''}`}
+              aria-selected={t.id === value}
+              className={`${i === active ? 'focus' : ''} ${t.id === value ? 'current' : ''}`}
               onMouseEnter={() => {
                 setActive(i);
-                applyTheme(t.id);
+                apply(t.id);
               }}
               onClick={() => choose(t.id)}
             >
-              <span className="swatch" data-theme={t.id} aria-hidden="true">
-                <i style={{ background: 'var(--bg)' }} />
-                <i style={{ background: 'var(--text)' }} />
-                <i style={{ background: 'var(--accent)' }} />
-                <i style={{ background: 'var(--error)' }} />
-              </span>
+              {renderSample(t)}
               {t.name}
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+export function ThemeMenu({ theme, onChange, onClose }: { theme: string; onChange: (t: string) => void; onClose: () => void }) {
+  return (
+    <PickerMenu
+      label="theme"
+      icon={<ThemeIcon />}
+      items={THEMES}
+      value={theme}
+      apply={applyTheme}
+      onChange={onChange}
+      onClose={onClose}
+      renderSample={(t) => (
+        <span className="swatch" data-theme={t.id} aria-hidden="true">
+          <i style={{ background: 'var(--text)' }} />
+          <i style={{ background: 'var(--accent)' }} />
+          <i style={{ background: 'var(--error)' }} />
+        </span>
+      )}
+    />
+  );
+}
+
+const FONT_SAMPLE = renderMath(String.raw`\alpha x^{2}`);
+
+export function MathFontMenu({ font, onChange, onClose }: { font: string; onChange: (f: string) => void; onClose: () => void }) {
+  return (
+    <PickerMenu
+      label="math font"
+      icon={<FontIcon />}
+      items={MATH_FONTS}
+      value={font}
+      apply={applyMathFont}
+      onChange={onChange}
+      onClose={onClose}
+      renderSample={(f) => <span className="font-sample" data-mathfont={f.id} aria-hidden="true" dangerouslySetInnerHTML={{ __html: FONT_SAMPLE }} />}
+    />
   );
 }
 
@@ -260,6 +313,7 @@ export function Footer({ settings, onSettings, onRefocus }: { settings: Settings
       </div>
       <div className="footer-right">
         <Preferences settings={settings} onChange={onSettings} onClose={onRefocus} />
+        <MathFontMenu font={settings.mathFont} onChange={(mathFont) => onSettings({ mathFont })} onClose={onRefocus} />
         <ThemeMenu theme={settings.theme} onChange={(theme) => onSettings({ theme })} onClose={onRefocus} />
       </div>
     </footer>

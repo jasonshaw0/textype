@@ -57,16 +57,15 @@ export class TypingSession {
     this.input = value;
     this.result = match(this.pattern, value);
 
-    // Count inserted characters (append-only typing; edits elsewhere count as one keystroke).
-    if (value.length > prev.length && value.startsWith(prev)) {
-      for (let i = prev.length; i < value.length; i++) {
-        if (/\s/.test(value[i])) continue;
-        this.keystrokes++;
-        if (i < this.result.correctChars) this.correctKeystrokes++;
-      }
-    } else if (value.length > prev.length) {
+    // Count inserted characters wherever they landed (typing can happen mid-text).
+    let head = 0;
+    while (head < prev.length && head < value.length && prev[head] === value[head]) head++;
+    let tail = 0;
+    while (tail < prev.length - head && tail < value.length - head && prev[prev.length - 1 - tail] === value[value.length - 1 - tail]) tail++;
+    for (let i = head; i < value.length - tail; i++) {
+      if (/\s/.test(value[i])) continue;
       this.keystrokes++;
-      if (this.result.state !== 'error') this.correctKeystrokes++;
+      if (i < this.result.correctChars) this.correctKeystrokes++;
     }
 
     if (this.result.state === 'error' && prevResult.state !== 'error') {

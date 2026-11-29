@@ -62,3 +62,9 @@ export const EyeIcon = () => (
     <circle cx="12" cy="12" r="2.6" />
   </svg>
 );
+
+export const FontIcon = () => (
+  <svg {...base}>
+    <path d="M4 19l5.5-14L15 19M6.2 14h6.6M17 19V9m-2 0h4" />
+  </svg>
+);

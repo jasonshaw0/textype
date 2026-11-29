@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="monochrome">
+<html lang="en" data-theme="monochrome" data-mathfont="newcm">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +8,12 @@
     <title>textype</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Apply the saved theme and math font before first paint to avoid a flash.
       try {
         var t = JSON.parse(localStorage.getItem('textype:theme') || '"monochrome"');
         if (typeof t === 'string' && /^[a-z]+$/.test(t)) document.documentElement.dataset.theme = t;
+        var f = JSON.parse(localStorage.getItem('textype:mathfont') || '"newcm"');
+        if (typeof f === 'string' && /^[a-z]+$/.test(f)) document.documentElement.dataset.mathfont = f;
       } catch (e) {}
     </script>
   </head>

@@ -5,6 +5,7 @@ import { TypingSession } from './typing/session';
 import { loadSettings, saveSettings, type Settings } from './stats/settings';
 import { loadStats, saveStats, recordCompletion, recordSkip, resetStats, withSeen, type StatsData } from './stats/stats';
 import { applyTheme } from './theme/themes';
+import { applyMathFont } from './theme/mathfonts';
 import { TypingArea, type LastResult } from './components/TypingArea';
 import { DifficultyBar, Footer, Header } from './components/Chrome';
 import { StatsView } from './components/StatsView';
@@ -48,6 +49,7 @@ export default function App() {
 
   useEffect(() => {
     applyTheme(settings.theme);
+    applyMathFont(settings.mathFont);
     saveSettings(settings);
   }, [settings]);
 
@@ -200,8 +202,6 @@ export default function App() {
         restart();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-      } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) && !e.ctrlKey) {
-        e.preventDefault();
       }
     },
     [nextExpression, restart, settings.level],
@@ -240,9 +240,9 @@ export default function App() {
         copyLast();
         return;
       }
-      if (mod && e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      if (mod && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
-        const l = Math.max(0, Math.min(4, settings.level + (e.key === 'ArrowRight' ? 1 : -1))) as Level;
+        const l = Math.max(0, Math.min(4, settings.level + (e.key === 'ArrowUp' ? 1 : -1))) as Level;
         if (l !== settings.level) changeLevel(l);
         return;
       }

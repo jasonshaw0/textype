@@ -36,6 +36,17 @@ describe('typing session', () => {
     expect(s.accuracy).toBeLessThan(1);
   });
 
+  it('accepts a fix made in the middle of the input', () => {
+    const s = expr(String.raw`\frac{1}{2} + x`);
+    let t = typeOut(s, String.raw`\frac{1}{3} + x`);
+    expect(s.result.state).toBe('error');
+    // move back, delete the 3, type 2
+    s.update(String.raw`\frac{1}{} + x`, (t += 100));
+    s.update(String.raw`\frac{1}{2} + x`, (t += 100));
+    expect(s.completed).toBe(true);
+    expect(s.keystrokes).toBe(String.raw`\frac{1}{3}+x`.length + 1);
+  });
+
   it('ignores long idle gaps', () => {
     const s = expr('a + b');
     s.update('a', 0);

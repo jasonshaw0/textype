@@ -6,7 +6,8 @@ A minimalist LaTeX typing trainer. You see a rendered expression; you type its L
 - ~380 curated formulas plus verified, procedurally generated ones (matrix products, integrals, series, row reductions…)
 - Equivalent spellings are accepted: `x^2` / `x^{2}`, `\frac12`, `\le` / `\leq`, either script order, optional `\left`/`\right` and spacing
 - Live preview of your input, CPM and accuracy, personal bests, most-mistyped commands
-- Ten themes, zen mode, everything stored locally
+- Ten themes and four math typefaces (New Computer Modern, Euler, Fira, GFS Neohellenic), zen mode, everything stored locally
+- Arrow keys, Home/End and the mouse move the caret, so mistakes can be fixed in place
 
 ## Shortcuts
 
@@ -16,7 +17,7 @@ A minimalist LaTeX typing trainer. You see a rendered expression; you type its L
 | `esc` | restart expression |
 | `ctrl+h` | reveal the source (counts as assisted) |
 | `ctrl+y` | copy the last completed expression's LaTeX |
-| `ctrl+shift+←/→` | change difficulty |
+| `ctrl+shift+↑/↓` | harder / easier |
 | `ctrl+i` | statistics |
 | `ctrl+shift+f` | zen mode |
 

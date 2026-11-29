@@ -36,6 +36,12 @@ export function TypingArea(props: Props) {
   const result = session.result;
   const latex = session.expression.latex;
   const [focused, setFocused] = useState(true);
+  // [selectionStart, selectionEnd, caret position]
+  const [sel, setSel] = useState<[number, number, number]>([input.length, input.length, input.length]);
+  const syncSelection = (t: HTMLTextAreaElement) => {
+    const caretPos = t.selectionDirection === 'backward' ? t.selectionStart : t.selectionEnd;
+    setSel((p) => (p[0] === t.selectionStart && p[1] === t.selectionEnd && p[2] === caretPos ? p : [t.selectionStart, t.selectionEnd, caretPos]));
+  };
 
   const targetHtml = useMemo(() => renderMath(latex), [latex]);
   const width = Math.min(66, Math.max(26, Math.round(latex.length * 0.92) + 4));
@@ -47,37 +53,45 @@ export function TypingArea(props: Props) {
       </div>
 
       <div className="entry" style={{ width: `min(100%, ${width}ch)` }}>
-        <InputLine
-          input={input}
-          correct={result.correctChars}
-          caret={settings.caret}
-          smooth={settings.smoothCaret}
-          focused={focused}
-          version={props.version}
-        />
-        <textarea
-          ref={inputRef}
-          className="capture"
-          value={input}
-          onChange={(e) => props.onInput(e.target.value)}
-          onKeyDown={props.onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onSelect={(e) => {
-            const t = e.currentTarget;
-            if (t.selectionStart !== t.value.length) t.setSelectionRange(t.value.length, t.value.length);
-          }}
-          onPaste={(e) => e.preventDefault()}
-          onDrop={(e) => e.preventDefault()}
-          readOnly={completing}
-          autoFocus
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          aria-label="Type the LaTeX source of the expression"
-          aria-invalid={result.state === 'error'}
-        />
+        <div className="input-wrap">
+          <InputLine
+            input={input}
+            correct={result.correctChars}
+            selStart={Math.min(sel[0], input.length)}
+            selEnd={Math.min(sel[1], input.length)}
+            caretAt={Math.min(sel[2], input.length)}
+            caret={settings.caret}
+            smooth={settings.smoothCaret}
+            focused={focused}
+            version={props.version}
+          />
+          <textarea
+            ref={inputRef}
+            className="capture"
+            value={input}
+            onChange={(e) => {
+              props.onInput(e.target.value);
+              syncSelection(e.currentTarget);
+            }}
+            onKeyDown={props.onKeyDown}
+            onFocus={(e) => {
+              setFocused(true);
+              syncSelection(e.currentTarget);
+            }}
+            onBlur={() => setFocused(false)}
+            onSelect={(e) => syncSelection(e.currentTarget)}
+            onPaste={(e) => e.preventDefault()}
+            onDrop={(e) => e.preventDefault()}
+            readOnly={completing}
+            autoFocus
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            aria-label="Type the LaTeX source of the expression"
+            aria-invalid={result.state === 'error'}
+          />
+        </div>
         {!focused && (
           <button className="focus-veil" onClick={() => inputRef.current?.focus()} tabIndex={-1}>
             click or press any key to focus
@@ -110,55 +124,67 @@ export function TypingArea(props: Props) {
 interface InputLineProps {
   input: string;
   correct: number;
+  selStart: number;
+  selEnd: number;
+  caretAt: number;
   caret: Settings['caret'];
   smooth: boolean;
   focused: boolean;
   version: number;
 }
 
-function InputLine({ input, correct, caret, smooth, focused, version }: InputLineProps) {
+function InputLine({ input, correct, selStart, selEnd, caretAt, caret, smooth, focused, version }: InputLineProps) {
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const caretEl = useRef<HTMLDivElement>(null);
   const [idle, setIdle] = useState(true);
 
-  useLayoutEffect(() => {
+  const place = () => {
     const a = anchor.current;
     const c = caretEl.current;
-    if (!a || !c) return;
-    c.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
-  }, [input, version]);
+    if (a && c) c.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  };
+
+  useLayoutEffect(place, [input, caretAt, version]);
 
   useEffect(() => {
     setIdle(false);
     const t = setTimeout(() => setIdle(true), 650);
     return () => clearTimeout(t);
-  }, [input]);
+  }, [input, caretAt]);
 
   // Keep the caret in place when the layout width changes.
   useEffect(() => {
     const b = box.current;
     if (!b) return;
-    const ro = new ResizeObserver(() => {
-      const a = anchor.current;
-      const c = caretEl.current;
-      if (a && c) c.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
-    });
+    const ro = new ResizeObserver(place);
     ro.observe(b);
     return () => ro.disconnect();
   }, []);
 
-  const ok = input.slice(0, correct);
-  const bad = input.slice(correct);
+  // Split the text at every boundary: correctness, selection and caret.
+  const cuts = [...new Set([0, correct, selStart, selEnd, caretAt, input.length])].filter((x) => x >= 0 && x <= input.length).sort((a, b) => a - b);
+  const parts: React.ReactNode[] = [];
+  for (let i = 0; i < cuts.length; i++) {
+    const from = cuts[i];
+    if (from === caretAt) parts.push(<span key="anchor" ref={anchor} className="anchor" />);
+    const to = cuts[i + 1];
+    if (to === undefined || to === from) continue;
+    const cls = `${from >= correct ? 'bad' : 'ok'}${from >= selStart && to <= selEnd && selStart !== selEnd ? ' sel' : ''}`;
+    parts.push(
+      <span key={from} className={cls}>
+        {input.slice(from, to)}
+      </span>,
+    );
+  }
+
   return (
     <div ref={box} className={`input-line ${input ? '' : 'empty'}`} aria-hidden="true">
-      <span className="ok">{ok}</span>
-      {bad && <span className="bad">{bad}</span>}
-      <span ref={anchor} className="anchor" />
+      {parts}
       {!input && <span className="placeholder">type the latex</span>}
       <div
         ref={caretEl}
-        className={`caret caret-${caret} ${smooth ? 'smooth' : ''} ${idle ? 'idle' : ''} ${focused ? '' : 'hidden'}`}
+        className={`caret caret-${caret} ${smooth ? 'smooth' : ''} ${idle ? 'idle' : ''} ${focused && selStart === selEnd ? '' : 'hidden'}`}
       />
     </div>
   );

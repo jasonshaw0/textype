@@ -1,0 +1,163 @@
+/*
+ * Selectable math typefaces, built by scripts/build-fonts.py from OpenType math fonts.
+ * Each [data-mathfont] scope sets font stacks that KaTeX's classes read below,
+ * so a preview can sit inside a different font scope than the page.
+ * Licenses: public/fonts/ (GUST Font License, SIL OFL 1.1).
+ */
+
+@font-face {
+  font-family: 'TX NewCM Upright';
+  src: url('../fonts/newcm-up.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX NewCM Italic';
+  src: url('../fonts/newcm-it.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX NewCM Bold';
+  src: url('../fonts/newcm-bf.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX NewCM Large';
+  src: url('../fonts/newcm-lg.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Euler Upright';
+  src: url('../fonts/euler-up.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Euler Italic';
+  src: url('../fonts/euler-it.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Euler Bold';
+  src: url('../fonts/euler-bf.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Euler Large';
+  src: url('../fonts/euler-lg.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Fira Upright';
+  src: url('../fonts/fira-up.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Fira Italic';
+  src: url('../fonts/fira-it.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Fira Bold';
+  src: url('../fonts/fira-bf.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Fira Large';
+  src: url('../fonts/fira-lg.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Neohellenic Upright';
+  src: url('../fonts/neohellenic-up.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Neohellenic Italic';
+  src: url('../fonts/neohellenic-it.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Neohellenic Bold';
+  src: url('../fonts/neohellenic-bf.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TX Neohellenic Large';
+  src: url('../fonts/neohellenic-lg.woff') format('woff');
+  font-display: swap;
+}
+
+:root,
+[data-mathfont='newcm'] {
+  --mf-up: 'TX NewCM Upright', KaTeX_Main;
+  --mf-it: 'TX NewCM Italic', 'TX NewCM Upright', KaTeX_Math;
+  --mf-bf: 'TX NewCM Bold', 'TX NewCM Upright', KaTeX_Main;
+  --mf-lg: 'TX NewCM Large', KaTeX_Size2;
+}
+
+[data-mathfont='euler'] {
+  --mf-up: 'TX Euler Upright', KaTeX_Main;
+  --mf-it: 'TX Euler Italic', 'TX Euler Upright', KaTeX_Math;
+  --mf-bf: 'TX Euler Bold', 'TX Euler Upright', KaTeX_Main;
+  --mf-lg: 'TX Euler Large', KaTeX_Size2;
+}
+
+[data-mathfont='fira'] {
+  --mf-up: 'TX Fira Upright', KaTeX_Main;
+  --mf-it: 'TX Fira Italic', 'TX Fira Upright', KaTeX_Math;
+  --mf-bf: 'TX Fira Bold', 'TX Fira Upright', KaTeX_Main;
+  --mf-lg: 'TX Fira Large', KaTeX_Size2;
+}
+
+[data-mathfont='neohellenic'] {
+  --mf-up: 'TX Neohellenic Upright', KaTeX_Main;
+  --mf-it: 'TX Neohellenic Italic', 'TX Neohellenic Upright', KaTeX_Math;
+  --mf-bf: 'TX Neohellenic Bold', 'TX Neohellenic Upright', KaTeX_Main;
+  --mf-lg: 'TX Neohellenic Large', KaTeX_Size2;
+}
+
+
+.katex {
+  font-family: var(--mf-up), 'Times New Roman', serif;
+}
+
+.katex .mathnormal,
+.katex .mathit {
+  font-family: var(--mf-it);
+  /* The italic faces already contain slanted glyphs (Euler's are upright by design). */
+  font-style: normal;
+}
+
+.katex .textrm,
+.katex .mainrm {
+  font-family: var(--mf-up);
+}
+
+.katex .mathbf,
+.katex .textbf {
+  font-family: var(--mf-bf);
+  font-weight: 400;
+}
+
+/* Big operators: display size from the font's MATH variants, inline size from the base glyph. */
+.katex .op-symbol.large-op {
+  font-family: var(--mf-lg);
+}
+
+.katex .op-symbol.small-op {
+  font-family: var(--mf-up), KaTeX_Size1;
+}
