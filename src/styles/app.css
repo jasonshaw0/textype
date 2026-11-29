@@ -144,6 +144,53 @@ button {
 
 /* ---------- difficulty ---------- */
 
+.difficulty-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Brief messages (new best, copied) float above the selector without moving it. */
+.notice-slot {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.notice {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--sub);
+  animation: notice 3.6s ease both;
+}
+
+.notice.best {
+  color: var(--accent);
+}
+
+.notice.info {
+  animation-duration: 1.4s;
+}
+
+@keyframes notice {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  8%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .difficulty {
   display: flex;
   flex-wrap: wrap;
@@ -456,10 +503,7 @@ button {
   color: var(--sub);
 }
 
-.live .best b,
-.pb {
-  color: var(--accent);
-}
+
 
 .assisted-tag {
   color: var(--sub);
@@ -469,26 +513,6 @@ button {
   font-size: 0.75rem;
 }
 
-.live-actions {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--sub);
-  padding: 3px 8px;
-  border-radius: 6px;
-  opacity: 0.75;
-  transition: color 120ms ease, opacity 120ms ease;
-}
-
-.ghost:hover {
-  color: var(--text);
-  opacity: 1;
-}
 
 /* ---------- footer ---------- */
 

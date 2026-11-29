@@ -4,7 +4,6 @@ import { SourceText } from './SourceText';
 import { renderMath, renderPreview } from '../latex/render';
 import type { TypingSession } from '../typing/session';
 import type { Settings } from '../stats/settings';
-import { CheckIcon, CopyIcon, EyeIcon } from './icons';
 
 export interface LastResult {
   cpm: number;
@@ -25,9 +24,6 @@ interface Props {
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   onInput: (value: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-  onReveal: () => void;
-  onCopyLast: () => void;
-  copied: boolean;
   sessionCount: number;
 }
 
@@ -109,10 +105,6 @@ export function TypingArea(props: Props) {
           session={session}
           last={props.last}
           count={props.sessionCount}
-          hint={hint}
-          onReveal={props.onReveal}
-          onCopyLast={props.onCopyLast}
-          copied={props.copied}
         />
       )}
       <div className="sr-only" aria-live="polite">
@@ -208,13 +200,9 @@ interface LiveStatsProps {
   session: TypingSession;
   last: LastResult | null;
   count: number;
-  hint: boolean;
-  onReveal: () => void;
-  onCopyLast: () => void;
-  copied: boolean;
 }
 
-function LiveStats({ session, last, count, hint, onReveal, onCopyLast, copied }: LiveStatsProps) {
+function LiveStats({ session, last, count }: LiveStatsProps) {
   const [, tick] = useState(0);
   const typing = session.started && !session.completed;
   useEffect(() => {
@@ -230,7 +218,7 @@ function LiveStats({ session, last, count, hint, onReveal, onCopyLast, copied }:
 
   return (
     <div className={`live ${visible ? '' : 'quiet'}`}>
-      <span className={`live-cpm ${!showLive && last?.best ? 'best' : ''}`} title="characters per minute">
+      <span className="live-cpm" title="characters per minute">
         <b>{visible ? Math.round(cpm) : '–'}</b> cpm
       </span>
       <span title="accuracy">
@@ -239,20 +227,7 @@ function LiveStats({ session, last, count, hint, onReveal, onCopyLast, copied }:
       <span title="completed this session">
         <b>{count}</b> done
       </span>
-      {!showLive && last?.best && <span className="pb">new best</span>}
       {!showLive && last?.assisted && <span className="assisted-tag">assisted</span>}
-      <span className="live-actions">
-        {!hint && (
-          <button className="ghost" onClick={onReveal} title="reveal source (ctrl+h)">
-            <EyeIcon /> <span>reveal</span>
-          </button>
-        )}
-        {last && (
-          <button className="ghost" onClick={onCopyLast} title="copy last expression's LaTeX (ctrl+y)">
-            {copied ? <CheckIcon /> : <CopyIcon />} <span>{copied ? 'copied' : 'copy last'}</span>
-          </button>
-        )}
-      </span>
     </div>
   );
 }

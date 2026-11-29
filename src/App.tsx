@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExpressionGenerator } from './generation/generator';
-import type { Level } from './generation/types';
+import { LEVELS, type Level } from './generation/types';
 import { TypingSession } from './typing/session';
 import { loadSettings, saveSettings, type Settings } from './stats/settings';
 import { loadStats, saveStats, recordCompletion, recordSkip, resetStats, withSeen, type StatsData } from './stats/stats';
@@ -40,10 +40,18 @@ export default function App() {
   const [view, setView] = useState<'type' | 'stats'>('type');
   const [zen, setZen] = useState(false);
   const [help, setHelp] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState<{ id: number; text: string; tone: 'best' | 'info' } | null>(null);
+  const noticeTimer = useRef<number | null>(null);
   const [count, setCount] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const advanceTimer = useRef<number | null>(null);
+
+  /** A brief message above the difficulty selector. */
+  const announce = useCallback((text: string, tone: 'best' | 'info', ms: number) => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    setNotice({ id: Date.now(), text, tone });
+    noticeTimer.current = window.setTimeout(() => setNotice(null), ms);
+  }, []);
 
   const focusInput = useCallback(() => {
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
@@ -113,6 +121,7 @@ export default function App() {
       });
       setStats(next);
       setLast({ cpm, accuracy: s.accuracy, assisted: s.assisted, best, latex: s.expression.latex });
+      if (best) announce(`new best on ${LEVELS[s.expression.level]}: ${Math.round(cpm)} cpm`, 'best', 3600);
       setCount((c) => c + 1);
       setCompleting(true);
       advanceTimer.current = window.setTimeout(() => {
@@ -120,7 +129,7 @@ export default function App() {
         nextExpression(settings.level);
       }, ADVANCE_DELAY);
     },
-    [completing, nextExpression, settings.level],
+    [completing, nextExpression, settings.level, announce],
   );
 
   const restart = useCallback(() => {
@@ -141,14 +150,11 @@ export default function App() {
   const copyLast = useCallback(() => {
     if (!last) return;
     navigator.clipboard?.writeText(last.latex).then(
-      () => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1200);
-      },
+      () => announce('latex copied', 'info', 1400),
       () => {},
     );
     focusInput();
-  }, [last, focusInput]);
+  }, [last, focusInput, announce]);
 
   const toggleZen = useCallback(() => {
     setZen((z) => {
@@ -286,7 +292,18 @@ export default function App() {
           />
         ) : (
           <>
-            {!zen && <DifficultyBar level={settings.level} onChange={changeLevel} />}
+            {!zen && (
+              <div className="difficulty-wrap">
+                <div className="notice-slot" aria-live="polite">
+                  {notice && (
+                    <span key={notice.id} className={`notice ${notice.tone}`}>
+                      {notice.text}
+                    </span>
+                  )}
+                </div>
+                <DifficultyBar level={settings.level} onChange={changeLevel} />
+              </div>
+            )}
             <TypingArea
               key={session.expression.latex}
               session={session}
@@ -299,9 +316,6 @@ export default function App() {
               inputRef={inputRef}
               onInput={onInput}
               onKeyDown={onKeyDown}
-              onReveal={reveal}
-              onCopyLast={copyLast}
-              copied={copied}
               sessionCount={count}
             />
           </>
