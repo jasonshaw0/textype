@@ -31,9 +31,14 @@ interface HeaderProps {
 export function Header({ onStats, onZen, onHelp, statsOpen, onHome }: HeaderProps) {
   return (
     <header className="header">
-      <button className="logo-button" onClick={onHome} aria-label="textype, back to practice">
-        <Logo />
-      </button>
+      <div className="brand">
+        <button className="logo-button" onClick={onHome} aria-label="textype, back to practice">
+          <Logo />
+        </button>
+        <a className="credit" href="https://www.typelatex.com/" target="_blank" rel="noopener noreferrer">
+          Inspired by TypeLatex↗
+        </a>
+      </div>
       <nav className="header-actions" aria-label="Views">
         <button className={`icon ${statsOpen ? 'active' : ''}`} onClick={onStats} title="statistics (ctrl+i)" aria-label="Statistics" aria-pressed={statsOpen}>
           <ChartIcon />
@@ -315,9 +320,6 @@ export function Footer({ settings, onSettings, onRefocus }: { settings: Settings
           <kbd>ctrl</kbd>+<kbd>h</kbd> reveal
         </span>
       </div>
-      <a className="credit" href="https://www.typelatex.com/" target="_blank" rel="noopener noreferrer">
-        Inspired by TypeLatex↗
-      </a>
       <div className="footer-right">
         <Preferences settings={settings} onChange={onSettings} onClose={onRefocus} />
         <MathFontMenu font={settings.mathFont} onChange={(mathFont) => onSettings({ mathFont })} onClose={onRefocus} />
