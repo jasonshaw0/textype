@@ -9,6 +9,7 @@
  *   --accent    active control, completion tint
  *   --caret     caret
  *   --error     incorrect input
+ *   --syn-cmd / --syn-struct   source highlighting, derived below unless a theme overrides it
  */
 :root,
 [data-theme='monochrome'] {
@@ -149,4 +150,17 @@
   --caret: #bdb2f0;
   --error: #e3808e;
   --error-bg: rgba(227, 128, 142, 0.14);
+}
+
+/* Restrained source highlighting: commands lean toward the accent, structure recedes. */
+:root,
+[data-theme] {
+  --syn-cmd: color-mix(in srgb, var(--accent) 72%, var(--text));
+  --syn-struct: color-mix(in srgb, var(--sub) 62%, var(--text));
+}
+
+:root[data-theme='monochrome'],
+[data-theme='monochrome'] {
+  --syn-cmd: #f4f4f6;
+  --syn-struct: #8f9198;
 }

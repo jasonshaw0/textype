@@ -228,6 +228,14 @@ button {
   color: var(--text);
 }
 
+.syn-cmd {
+  color: var(--syn-cmd);
+}
+
+.syn-struct {
+  color: var(--syn-struct);
+}
+
 .input-line .bad {
   color: var(--error);
   background: var(--error-bg);
@@ -390,7 +398,15 @@ button {
   animation: rise 180ms ease-out both;
 }
 
-.hint-done {
+.hint .syn-cmd {
+  color: color-mix(in srgb, var(--syn-cmd) 55%, var(--sub));
+}
+
+.hint .syn-struct {
+  color: color-mix(in srgb, var(--sub) 75%, var(--bg));
+}
+
+.hint .dim {
   opacity: 0.4;
 }
 
@@ -895,6 +911,247 @@ p.muted {
   color: var(--sub);
 }
 
+/* ---------- credit ---------- */
+
+.credit {
+  color: var(--sub);
+  opacity: 0.7;
+  text-decoration: none;
+  font-size: 0.74rem;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.credit:hover {
+  color: var(--text);
+  opacity: 1;
+}
+
+/* ---------- help modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  animation: fade 140ms ease-out both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.modal:focus {
+  outline: none;
+}
+
+.modal {
+  width: min(100%, 640px);
+  max-height: min(88vh, 900px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 28px 28px;
+  animation: pop 160ms ease-out both;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.modal h3 {
+  margin: 30px 0 12px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--sub);
+}
+
+.modal-lede,
+.modal-note {
+  margin: 14px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--sub);
+}
+
+.modal code {
+  font-family: inherit;
+  color: var(--text);
+}
+
+.modal kbd {
+  font-size: 0.7rem;
+}
+
+.demo {
+  margin-top: 10px;
+  padding: 20px 18px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.demo-target {
+  color: var(--math);
+  font-size: 1.6rem;
+  transition: color 160ms ease;
+}
+
+.demo.done .demo-target {
+  color: var(--accent);
+}
+
+.demo-input {
+  margin: 14px auto 0;
+  width: fit-content;
+  min-width: 16ch;
+  min-height: 1.7em;
+  font-size: 1rem;
+  line-height: 1.7;
+  border-bottom: 2px solid var(--line);
+}
+
+.demo-input .bad {
+  color: var(--error);
+  background: var(--error-bg);
+  border-radius: 2px;
+}
+
+.demo-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  background: var(--caret);
+}
+
+.demo-preview {
+  min-height: 2.4em;
+  margin-top: 6px;
+  color: var(--sub);
+  font-size: 1rem;
+}
+
+.same {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 0.88rem;
+}
+
+.same li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.same .eq {
+  color: var(--sub);
+}
+
+.cheats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cheats li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.74rem;
+  min-width: 0;
+}
+
+.cheat-math {
+  color: var(--math);
+  font-size: 1.05rem;
+  min-height: 3.1em;
+  display: flex;
+  align-items: center;
+}
+
+.cheat-math .math-inner {
+  width: 100%;
+}
+
+.cheats code {
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.cheat-label {
+  color: var(--sub);
+  opacity: 0.8;
+}
+
+.links {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+
+.links li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--sub);
+}
+
+.links a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.links a:hover {
+  text-decoration-color: var(--sub);
+}
+
+.keys-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
 /* ---------- zen ---------- */
 
 .app.zen {
@@ -933,6 +1190,15 @@ p.muted {
   }
   .footer {
     justify-content: flex-end;
+  }
+  .credit {
+    margin-right: auto;
+  }
+  .cheats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modal {
+    padding: 18px 18px 22px;
   }
   .difficulty {
     font-size: 0.8rem;

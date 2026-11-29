@@ -9,6 +9,7 @@ import { applyMathFont } from './theme/mathfonts';
 import { TypingArea, type LastResult } from './components/TypingArea';
 import { DifficultyBar, Footer, Header } from './components/Chrome';
 import { StatsView } from './components/StatsView';
+import { HelpModal } from './components/HelpModal';
 
 const ADVANCE_DELAY = 420;
 
@@ -38,6 +39,7 @@ export default function App() {
   const [last, setLast] = useState<LastResult | null>(null);
   const [view, setView] = useState<'type' | 'stats'>('type');
   const [zen, setZen] = useState(false);
+  const [help, setHelp] = useState(false);
   const [copied, setCopied] = useState(false);
   const [count, setCount] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -210,6 +212,7 @@ export default function App() {
   // Global shortcuts.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (help) return; // the dialog handles its own keys
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (mod && e.shiftKey && k === 'f') {
@@ -258,11 +261,19 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [view, toggleZen, toggleStats, reveal, copyLast, changeLevel, settings.level, focusInput]);
+  }, [help, view, toggleZen, toggleStats, reveal, copyLast, changeLevel, settings.level, focusInput]);
 
   return (
     <div className={`app ${zen ? 'zen' : ''}`}>
-      {!zen && <Header onStats={toggleStats} onZen={toggleZen} statsOpen={view === 'stats'} onHome={() => (setView('type'), focusInput())} />}
+      {!zen && (
+        <Header
+          onStats={toggleStats}
+          onZen={toggleZen}
+          onHelp={() => setHelp(true)}
+          statsOpen={view === 'stats'}
+          onHome={() => (setView('type'), focusInput())}
+        />
+      )}
       <main className="main">
         {view === 'stats' ? (
           <StatsView
@@ -297,6 +308,14 @@ export default function App() {
         )}
       </main>
       {!zen && view === 'type' && <Footer settings={settings} onSettings={updateSettings} onRefocus={focusInput} />}
+      {help && (
+        <HelpModal
+          onClose={() => {
+            setHelp(false);
+            focusInput();
+          }}
+        />
+      )}
       {zen && (
         <button className="zen-exit" onClick={toggleZen} aria-label="Exit zen mode">
           exit zen

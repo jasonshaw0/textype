@@ -68,3 +68,17 @@ export const FontIcon = () => (
     <path d="M4 19l5.5-14L15 19M6.2 14h6.6M17 19V9m-2 0h4" />
   </svg>
 );
+
+export const HelpIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" />
+    <circle cx="12" cy="16.9" r="0.4" fill="currentColor" />
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg {...base}>
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+  </svg>
+);

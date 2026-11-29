@@ -1,5 +1,6 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MathView } from './MathView';
+import { SourceText } from './SourceText';
 import { renderMath, renderPreview } from '../latex/render';
 import type { TypingSession } from '../typing/session';
 import type { Settings } from '../stats/settings';
@@ -162,25 +163,9 @@ function InputLine({ input, correct, selStart, selEnd, caretAt, caret, smooth, f
     return () => ro.disconnect();
   }, []);
 
-  // Split the text at every boundary: correctness, selection and caret.
-  const cuts = [...new Set([0, correct, selStart, selEnd, caretAt, input.length])].filter((x) => x >= 0 && x <= input.length).sort((a, b) => a - b);
-  const parts: React.ReactNode[] = [];
-  for (let i = 0; i < cuts.length; i++) {
-    const from = cuts[i];
-    if (from === caretAt) parts.push(<span key="anchor" ref={anchor} className="anchor" />);
-    const to = cuts[i + 1];
-    if (to === undefined || to === from) continue;
-    const cls = `${from >= correct ? 'bad' : 'ok'}${from >= selStart && to <= selEnd && selStart !== selEnd ? ' sel' : ''}`;
-    parts.push(
-      <span key={from} className={cls}>
-        {input.slice(from, to)}
-      </span>,
-    );
-  }
-
   return (
     <div ref={box} className={`input-line ${input ? '' : 'empty'}`} aria-hidden="true">
-      {parts}
+      <SourceText text={input} correct={correct} selStart={selStart} selEnd={selEnd} caretAt={caretAt} anchorRef={anchor} />
       {!input && <span className="placeholder">type the latex</span>}
       <div
         ref={caretEl}
@@ -201,8 +186,7 @@ function Progress({ value, error }: { value: number; error: boolean }) {
 function Hint({ source, progress }: { source: string; progress: number }) {
   return (
     <div className="hint" aria-label={`Source: ${source}`}>
-      <span className="hint-done">{source.slice(0, progress)}</span>
-      <span className="hint-next">{source.slice(progress)}</span>
+      <SourceText text={source} dimBefore={progress} />
     </div>
   );
 }

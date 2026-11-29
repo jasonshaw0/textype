@@ -5,7 +5,9 @@ A minimalist LaTeX typing trainer. You see a rendered expression; you type its L
 - Five difficulties, from `\frac{1}{2}` to Maxwell's equations
 - ~380 curated formulas plus verified, procedurally generated ones (matrix products, integrals, series, row reductions…)
 - Equivalent spellings are accepted: `x^2` / `x^{2}`, `\frac12`, `\le` / `\leq`, either script order, optional `\left`/`\right` and spacing
-- Live preview of your input, CPM and accuracy, personal bests, most-mistyped commands
+- Restrained syntax highlighting and a live preview of your input
+- CPM and accuracy, personal bests, most-mistyped commands
+- A help panel (the `?` icon) with a short demo, a LaTeX cheat sheet and links for beginners
 - Ten themes and four math typefaces (New Computer Modern, Euler, Fira, GFS Neohellenic), zen mode, everything stored locally
 - Arrow keys, Home/End and the mouse move the caret, so mistakes can be fixed in place
 
@@ -43,4 +45,4 @@ src/theme/        theme registry (palettes in src/styles/themes.css)
 src/components/   React UI
 ```
 
-MIT licensed.
+Inspired by [TypeLatex](https://www.typelatex.com/). MIT licensed.

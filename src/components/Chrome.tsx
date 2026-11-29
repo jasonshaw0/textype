@@ -5,7 +5,7 @@ import { THEMES, applyTheme } from '../theme/themes';
 import { MATH_FONTS, applyMathFont } from '../theme/mathfonts';
 import { renderMath } from '../latex/render';
 import type { Settings, CaretStyle } from '../stats/settings';
-import { ChartIcon, ExpandIcon, FontIcon, SlidersIcon, ThemeIcon } from './icons';
+import { ChartIcon, ExpandIcon, FontIcon, HelpIcon, SlidersIcon, ThemeIcon } from './icons';
 
 export function Logo() {
   return (
@@ -23,11 +23,12 @@ export function Logo() {
 interface HeaderProps {
   onStats: () => void;
   onZen: () => void;
+  onHelp: () => void;
   statsOpen: boolean;
   onHome: () => void;
 }
 
-export function Header({ onStats, onZen, statsOpen, onHome }: HeaderProps) {
+export function Header({ onStats, onZen, onHelp, statsOpen, onHome }: HeaderProps) {
   return (
     <header className="header">
       <button className="logo-button" onClick={onHome} aria-label="textype, back to practice">
@@ -39,6 +40,9 @@ export function Header({ onStats, onZen, statsOpen, onHome }: HeaderProps) {
         </button>
         <button className="icon" onClick={onZen} title="zen mode (ctrl+shift+f)" aria-label="Zen mode">
           <ExpandIcon />
+        </button>
+        <button className="icon" onClick={onHelp} title="how it works" aria-label="How it works" aria-haspopup="dialog">
+          <HelpIcon />
         </button>
       </nav>
     </header>
@@ -311,6 +315,9 @@ export function Footer({ settings, onSettings, onRefocus }: { settings: Settings
           <kbd>ctrl</kbd>+<kbd>h</kbd> reveal
         </span>
       </div>
+      <a className="credit" href="https://www.typelatex.com/" target="_blank" rel="noopener noreferrer">
+        Inspired by TypeLatex↗
+      </a>
       <div className="footer-right">
         <Preferences settings={settings} onChange={onSettings} onClose={onRefocus} />
         <MathFontMenu font={settings.mathFont} onChange={(mathFont) => onSettings({ mathFont })} onClose={onRefocus} />
