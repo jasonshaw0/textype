@@ -1,7 +1,7 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MathView } from './MathView';
 import { SourceText } from './SourceText';
-import { renderMath, renderPreview } from '../latex/render';
+import { renderMath, renderMathWrapping, renderPreview } from '../latex/render';
 import type { TypingSession } from '../typing/session';
 import type { Settings } from '../stats/settings';
 
@@ -41,12 +41,13 @@ export function TypingArea(props: Props) {
   };
 
   const targetHtml = useMemo(() => renderMath(latex), [latex]);
+  const targetWrapHtml = useMemo(() => renderMathWrapping(latex), [latex]);
   const width = Math.min(66, Math.max(26, Math.round(latex.length * 0.92) + 4));
 
   return (
     <section className={`typing ${completing ? 'completing' : ''}`} aria-label="Practice">
       <div className="target" key={latex}>
-        <MathView html={targetHtml} className="target-math" label="Expression to type" />
+        <MathView html={targetHtml} wrapHtml={targetWrapHtml} className="target-math" label="Expression to type" />
       </div>
 
       <div className="entry" style={{ width: `min(100%, ${width}ch)` }}>

@@ -23,6 +23,62 @@ export function renderMath(latex: string): string {
   return html;
 }
 
+const wrapCache = new Map<string, string[]>();
+
+/**
+ * Line-breakable renderings of LaTeX as display-style inline math, in order of
+ * preference. The first (when the expression has several parts separated by
+ * top-level \quad or \qquad) breaks only between those parts; the last lets
+ * KaTeX also break after any top-level relation or binary operator.
+ */
+export function renderMathWrapping(latex: string): string[] {
+  const hit = wrapCache.get(latex);
+  if (hit !== undefined) return hit;
+  const opts = { ...OPTIONS, displayMode: false };
+  const parts = splitAtQuads(latex);
+  const sources = [String.raw`\displaystyle ` + parts.join(String.raw`\allowbreak `)];
+  if (parts.length > 1) sources.unshift(String.raw`\displaystyle ` + parts.map((p) => `{${p}}`).join(String.raw`\allowbreak `));
+  const out: string[] = [];
+  for (const src of sources) {
+    try {
+      out.push(katex.renderToString(src, opts));
+    } catch {
+      // A split inside \left...\right or an environment: skip this variant.
+    }
+  }
+  if (out.length === 0) out.push(katex.renderToString(String.raw`\displaystyle ` + latex, opts));
+  if (wrapCache.size > 400) wrapCache.clear();
+  wrapCache.set(latex, out);
+  return out;
+}
+
+/** Split after every \quad or \qquad outside any brace group. */
+function splitAtQuads(latex: string): string[] {
+  const parts: string[] = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < latex.length; i++) {
+    const c = latex[i];
+    if (c === '\\') {
+      const m = /^\\([a-zA-Z]+|.)/.exec(latex.slice(i));
+      const cmd = m ? m[0] : c;
+      cur += cmd;
+      i += cmd.length - 1;
+      if (depth === 0 && (cmd === '\\quad' || cmd === '\\qquad')) {
+        parts.push(cur);
+        cur = '';
+      }
+      continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    cur += c;
+  }
+  if (cur.trim()) parts.push(cur);
+  else if (parts.length) parts[parts.length - 1] += cur;
+  return parts;
+}
+
 export function isRenderable(latex: string): boolean {
   try {
     katex.renderToString(latex, { ...OPTIONS, output: 'html' });

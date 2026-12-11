@@ -250,6 +250,11 @@ button {
   margin: 0;
 }
 
+.math-view.wrapped .math-inner {
+  text-align: center;
+  line-height: 1.5;
+}
+
 .target-math {
   color: var(--math);
   font-size: clamp(20px, 1.6vw + 14px, 38px);
